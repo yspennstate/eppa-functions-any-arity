@@ -1,0 +1,844 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,graphicx,caption}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  dot/.style={circle,fill,inner sep=0pt,minimum size=5pt},
+  sq/.style={rectangle,fill,inner sep=0pt,minimum size=5.5pt},
+  bx/.style={draw,rounded corners=3pt,align=center,inner sep=4pt},
+  ar/.style={->,>={Stealth[length=2.2mm]},thick}
+}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{problem}[theorem]{Problem}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Pw}{\mathcal P}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Mon}{M}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\Aut}{Aut}
+
+\title{Extending partial automorphisms of f\kern0pt inite structures \\ with functions of any arity}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that in every language of relations and set-valued functions, of arbitrary arities, each finite structure $A$ embeds in a finite structure $B$ such that every isomorphism between substructures of $A$ extends to an automorphism of $B$, and that the extensions can be chosen coherently. In particular the class of all finite structures with one partial binary function has the extension property for partial automorphisms, which answers a question of Hubi\v{c}ka, Kone\v{c}n\'y and Ne\v{s}et\v{r}il. Consequences include coherent extension properties for finite structures with total operations, for finite partial Steiner systems with closed subsystems, and for finite Steiner triple systems. The proof glues copies of a structure along a finite $F$-inverse cover, which exists by a theorem of Auinger, Bitterlich and Otto, of the inverse monoid of its partial automorphisms.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A class of finite structures has the \emph{extension property for partial automorphisms} (EPPA, also called the Hrushovski property) if every member $A$ is a substructure of a member $B$ such that every isomorphism between substructures of $A$ extends to an automorphism of $B$. Precise definitions are in Section~\ref{sec:defs}. Hrushovski proved EPPA for finite graphs and Herwig for finite relational structures; see the survey of Hubi\v{c}ka and Kone\v{c}n\'y \cite[\S7.1]{HK}. For languages with relations and unary functions, strong forms of EPPA are due to Evans, Hubi\v{c}ka and Ne\v{s}et\v{r}il \cite{EHN} and to Hubi\v{c}ka, Kone\v{c}n\'y and Ne\v{s}et\v{r}il \cite{HKN}.
+
+Functions of higher arity have been a known obstacle. Question~13.1 of \cite{HKN} asks: ``Do Theorems 1.1, 1.5 and 1.6 hold for languages with non-unary functions?'' Question~13.2 there, repeated as Question~8.14 of \cite{HK} (p.~67 of version~5), asks the basic case:
+\begin{quote}
+``Let $L$ be the language consisting of a single partial binary function and \leavevmode\phantomsection\label{d:calC}let $\mathcal C$ be the class of all finite $L$-structures. Does $\mathcal C$ have EPPA?''
+\end{quote}
+The survey calls this ``an important open problem'' \cite[\S7.1]{HK}. Question~8.15 of \cite{HK}, which is Question~13.3 of \cite{HKN}, asks: ``Does the class of all finite partial Steiner triple systems have EPPA, where one only wants to extend partial automorphism between closed substructures?'' Evans, Hubi\v{c}ka and Ne\v{s}et\v{r}il remarked that ``EPPA is presently open even in the case of Steiner triple systems'' \cite[\S6]{EHN}.
+
+\paragraph{What was known.}
+Some classes with non-unary functions have EPPA. This is the case when the functions go from one sort into a second sort \cite[Theorem~12.7]{HKN}, for $k$-orientations with $d$-closures \cite[Theorem~12.12]{HKN}, for finite groups (Siniora) and for homogeneous classes such as finite vector spaces over finite fields (see \cite[\S7.1.1]{HK}). A recent example with coherent EPPA is built from vector spaces with a bilinear form \cite{BHJN}. For partial Steiner triple systems, a change merged on 23 October 2026 into a working branch of a public repository of Lean proofs states coherent EPPA \cite{LeanG}. A second public repository \cite{LeanS} works along the route used here for triple systems, with the groups of \cite{ABO1} and the same quotient; its description dated 22 October 2026 says that the final statement was not yet proved. We have not checked either body of code, and we claim no priority for triple systems over them. We know of no earlier proof of Theorem~\ref{thm:main} or of an answer to Question~8.14.
+
+\paragraph{Results.}
+A language $L$ may contain relation symbols and function symbols of any arities, and functions are set-valued, following \cite{HKN}; partial functions and ordinary total functions are special cases.
+The picture behind the first theorem below is this: take finitely many copies of $A$, indexed by a finite group, glue any two of them along the domain of one partial automorphism, and let the group move the copies around. A small case is drawn in Figure~\ref{fig:glue}, in Section~\ref{sec:gluing}.
+
+\begin{theorem}\label{thm:main}
+Let $L$ be a language and $A$ a finite $L$-structure. There is a finite $L$-structure $B$ containing $A$ as a substructure such that
+\begin{enumerate}
+\item[\textup{(a)}] every partial automorphism of $A$ extends to an automorphism of $B$;
+\item[\textup{(b)}] if $F\in L$ is a function symbol of positive arity and $F_B(\bar x)\neq\emptyset$, then there is an embedding $e\colon A\to B$ such that all entries of $\bar x$ lie in $e(A)$.
+\end{enumerate}
+\end{theorem}
+
+Condition (b) says that the functions of $B$ take no value that is not already seen in a copy of $A$: with $e$ as in (b) we have $F_B(\bar x)=e(F_A(e^{-1}\bar x))$.
+
+\begin{theorem}\label{thm:coherent}
+In Theorem~\ref{thm:main} the structure $B$ can be chosen to be a coherent EPPA-witness for $A$, still satisfying \textup{(b)}.
+\end{theorem}
+
+Theorem~\ref{thm:main} answers Question~8.14 of \cite{HK} positively (Corollary~\ref{cor:binary}), and Theorem~\ref{thm:coherent} adds coherence. Together they give the part of \cite[Theorem~1.1]{HKN} that concerns EPPA and coherence for non-unary functions, when symbols of the language are not permuted. Further consequences are in Section~\ref{sec:cons}: finite structures with total operations, finite magmas for example, have coherent EPPA; so do finite partial Steiner $(r,t)$-systems with closed subsystems; and, using theorems of Cameron and of Doyen and Kantor on embeddings of partial triple systems, so do finite Steiner triple systems.
+Figure~\ref{fig:map} shows how these statements depend on one another.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  res/.style={bx,text width=3.1cm},
+  main/.style={res,very thick,fill=blue!8}]
+\node[res] (abo) at (0,0) {Theorem~\ref{thm:abo}\\ finite $F$-inverse\\ covers exist};
+\node[res] (cov) at (4.2,0) {Lemma~\ref{lem:cover}\\ a group $H$ and\\ maps $u_h$};
+\node[res] (glu) at (8.4,0) {Proposition~\ref{prop:gluing}\\ glue $|H|$ copies;\\ $H$ moves them};
+\node[main] (thm) at (12.6,0) {Theorem~\ref{thm:main}\\ EPPA, values\\ only inside copies};
+\node[res] (sym) at (0,-2.4) {Lemma~\ref{lem:symcover}\\ $H$ and $u$ with\\ symmetry $\Gamma$};
+\node[res] (wit) at (4.2,-2.4) {Lemma~\ref{lem:symwit}\\ all of $\Aut(C)$\\ extends at once};
+\node[res] (one) at (8.4,-2.4) {Lemma~\ref{lem:oneD}\\ $\Aut(D)$ acts on\\ a structure $A_D$};
+\node[res] (cri) at (12.6,-2.4) {Lemma~\ref{lem:criterion}\\ maps $\rho_D$ give\\ coherence};
+\node[main] (coh) at (6.3,-4.9) {Theorem~\ref{thm:coherent}\\ coherent EPPA};
+\node[res] (bin) at (0,-7.2) {Corollary~\ref{cor:binary}\\ Question~8.14\\ of \cite{HK}};
+\node[res] (tot) at (4.2,-7.2) {Corollary~\ref{cor:total}\\ total operations,\\ magmas};
+\node[res] (pst) at (8.4,-7.2) {Corollary~\ref{cor:psts}\\ partial Steiner\\ $(r,t)$-systems};
+\node[res] (sts) at (12.6,-7.2) {Corollary~\ref{cor:sts}\\ Steiner triple\\ systems};
+\draw[ar] (abo) -- (cov);
+\draw[ar] (cov) -- (glu);
+\draw[ar] (glu) -- (thm);
+\draw[ar] (abo) -- (sym);
+\draw[ar] (sym) -- (wit);
+\draw[ar] (glu) -- (wit);
+\draw[ar] (glu) -- (one);
+\draw[ar] (wit) -- (coh);
+\draw[ar] (one) -- (coh);
+\draw[ar] (cri) -- (coh);
+\draw[ar] (coh.west) -| (bin.north);
+\draw[ar] (coh) -- (tot);
+\draw[ar] (coh) -- (pst);
+\draw[ar] (pst) -- (sts);
+\end{tikzpicture}
+\caption{How the results depend on each other. Theorem~\ref{thm:main} needs only the top row and Lemma~\ref{lem:monoid}. Coherence adds a cover that respects symmetries (left), a separate gluing for each substructure $D$ (middle) and a criterion (right). The corollaries are drawn below what they use.}\label{fig:map}
+\end{figure}
+
+\paragraph{Method.}
+The partial automorphisms of $A$ form a finite inverse monoid. Auinger, Bitterlich and Otto proved that every finite inverse monoid has a finite $F$-inverse cover \cite{ABO1}; such a cover provides a finite group $H$ and, for each $h\in H$, a partial automorphism $u_h$ of $A$, compatible with products and jointly containing all partial automorphisms. One then glues $|H|$ copies of $A$. For relational structures this gluing is the one in \cite[\S2.5]{ABO2}, where Lemma~2.6 shows that it contains $A$ as an induced substructure under a weaker condition on the group, one about pointlike sets. What we add is the following. The domain of an isomorphism between substructures is closed under the functions, and an $F$-inverse cover identifies the whole overlap of two copies by a \emph{single} such isomorphism. So the functions of the copies agree on overlaps, whatever their arities. The difference between the two conditions on the group is discussed in \cite[\S2.7]{ABO1}. For coherence we choose the cover compatibly with the automorphisms of the structure, which the construction of \cite{ABO1} permits, and use a criterion of Brenner, Hubi\v{c}ka and Kone\v{c}n\'y \cite{BHK}.
+
+Why one isomorphism per overlap matters is shown in Figure~\ref{fig:naive}: if two copies are identified along several partial automorphisms separately, a function can receive two values.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[dot] (a) at (0,0) {};
+\node[dot] (b) at (2.2,0) {};
+\node[dot] at (1.1,1.3) {};
+\node[left=2pt] at (a) {$a$};
+\node[right=2pt] at (b) {$b$};
+\node[right=3pt] at (1.1,1.3) {$d$};
+\draw[ar,shorten >=2pt,shorten <=2pt] (a) -- node[above] {$d$} (b);
+\node[anchor=north,align=center] at (1.1,-1.3) {the structure $A$\\ $F(a,b)=d$};
+\node[dot] (a2) at (4.8,0) {};
+\node[dot] (b2) at (8.4,0) {};
+\node[left=2pt] at (a2) {$a$};
+\node[right=2pt] at (b2) {$b$};
+\draw[ar,blue!70!black,shorten >=2pt,shorten <=2pt] (a2) to[bend left=35] node[above,text=black] {$\iota_1(d)$} (b2);
+\draw[ar,red!75!black,dashed,shorten >=2pt,shorten <=2pt] (a2) to[bend right=35] node[below,text=black] {$\iota_g(d)$} (b2);
+\node[anchor=north,align=center] at (6.6,-1.3) {$a\mapsto a$ and $b\mapsto b$ used separately:\\ two values of $F(a,b)$};
+\fill[green!12,rounded corners=4pt] (10.6,-0.45) rectangle (11.9,1.8);
+\draw[green!45!black,dashed,rounded corners=4pt] (10.6,-0.45) rectangle (11.9,1.8);
+\node[dot] (a3) at (11.3,0) {};
+\node[dot] at (11.3,1.3) {};
+\node[dot,blue!70!black] (bu) at (14.1,0.75) {};
+\node[dot,red!75!black] (bl) at (14.1,-0.75) {};
+\node[left=2pt] at (a3) {$a$};
+\node[left=2pt] at (11.3,1.3) {$d$};
+\node[right=2pt] at (bu) {$\iota_1(b)$};
+\node[right=2pt] at (bl) {$\iota_g(b)$};
+\draw[ar,blue!70!black,shorten >=2pt,shorten <=2pt] (a3) -- node[above,text=black] {$d$} (bu);
+\draw[ar,red!75!black,dashed,shorten >=2pt,shorten <=2pt] (a3) -- node[below,text=black] {$d$} (bl);
+\node[anchor=north,align=center] at (12.8,-1.3) {one map $\id_{\{a,d\}}$:\\ one value for each pair};
+\end{tikzpicture}
+\caption{Gluing two copies $\iota_1(A)$ and $\iota_g(A)$. An arrow from one point to another, labelled $d$, says that $F$ of this pair is $d$. Middle: $a\mapsto a$ and $b\mapsto b$ are partial automorphisms, but identifying along both gives $F(a,b)$ two values, so neither copy is a substructure. Right: identify along one partial automorphism only. Its domain is closed, so if it contains $a$ and $b$, it contains $d$ too and all three points are shared. If, as drawn, the domain is $\{a,d\}$, the two copies of $b$ stay distinct, and the two values belong to two different pairs.}\label{fig:naive}
+\end{figure}
+
+\paragraph{What is not proved.}
+We do not prove irreducible-structure faithfulness, nor any version with forbidden homomorphisms, so Question~13.1 of \cite{HKN} is answered only in part. We do not treat languages equipped with a group permuting their symbols. We give no bound on the size of $B$. Open problems are in Section~\ref{sec:open}.
+
+\section{Definitions}\label{sec:defs}
+
+\leavevmode\phantomsection\label{d:L}A \emph{language} $L$ is a set of relation symbols and function symbols, each with an arity $n\ge0$. No finiteness of $L$ is assumed. We write $R$ for a relation symbol, $F$ for a function symbol and $c$ for a constant. \leavevmode\phantomsection\label{d:Pw}Let $\Pw(A)$ be the power set of $A$. \leavevmode\phantomsection\label{d:A}An \emph{$L$-structure} $A$ is a set, also called $A$, with a relation $R_A\subseteq A^n$ for every relation symbol $R$ and a function $F_A\colon A^n\to\Pw(A)$ for every function symbol $F$. A function symbol of arity $0$ is a constant: it names a subset $F_A()$ of $A$. A \emph{partial} function is one with $|F_A(\bar x)|\le1$ for all $\bar x$. Maps are applied to tuples and sets entrywise. The letters $A,B$ stand for structures, $\bar x,\bar a,\bar b,\bar c,\bar y$ for tuples and $x,a,a_1,b,d,c$ for their entries; maps act on tuples entrywise.
+
+\leavevmode\phantomsection\label{d:closed}A set $C\subseteq A$ is \emph{closed} if $F_A(\bar x)\subseteq C$ for all function symbols $F$ and all tuples $\bar x$ from $C$. A \emph{substructure} of $A$ is a closed set with the restricted relations and functions. We write $C,C',C'',C_1,D,D_1$ for closed sets. \leavevmode\phantomsection\label{d:emb}An \emph{embedding} $f\colon A\to B$ is an injective map such that $\bar x\in R_A$ if and only if $f(\bar x)\in R_B$, and $f(F_A(\bar x))=F_B(f(\bar x))$. A surjective embedding is an isomorphism. Embeddings are also written $e$ and $e'$. \leavevmode\phantomsection\label{d:Aut}$\Aut(A)$ is the group of automorphisms of $A$. The image of an embedding is closed.
+
+\leavevmode\phantomsection\label{d:pa}A \emph{partial automorphism} of $A$ is an isomorphism $p\colon C\to D$ between substructures of $A$; we write $\dom p=C$ and $\ran p=D$. Products are compositions of partial maps, $qp=q\circ p$, with $p$ applied first. The letters $p,q,f$ stand for partial automorphisms. Inclusions $p\subseteq q$ are inclusions of graphs, so $p\subseteq q$ means that $p$ is a restriction of $q$. \leavevmode\phantomsection\label{d:id}$\id_C$ is the identity map of $C$.
+
+Figure~\ref{fig:example} shows these notions on a structure with three points, which returns in Figures~\ref{fig:cover} and~\ref{fig:glue}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[red!75!black,dashed,rounded corners=4pt] (-0.75,-0.4) rectangle (0.4,2.2);
+\node[dot] (a) at (0,1.8) {};
+\node[dot] (b) at (0,0) {};
+\node[sq] (d) at (1.7,0.9) {};
+\node[left=2pt] at (a) {$a$};
+\node[left=2pt] at (b) {$b$};
+\node[right=2pt] at (d) {$d$};
+\draw[ar,shorten >=2pt,shorten <=2pt] (a) -- node[left] {$d$} (b);
+\node at (-0.2,-0.7) {not closed};
+\node[anchor=north,align=center] at (0.6,-1.2) {$A$: $R$ holds at $d$ only,\\ and $F(a,b)=d$};
+\foreach \s in {5.6,8.8,12.0}{
+  \node[dot] at (\s,1.8) {};
+  \node[dot] at (\s,0.9) {};
+  \node[sq] at (\s,0) {};
+}
+\node at (5.2,1.8) {$a$};
+\node at (5.2,0.9) {$b$};
+\node at (5.2,0) {$d$};
+\node at (12.4,1.8) {$a$};
+\node at (12.4,0.9) {$b$};
+\node at (12.4,0) {$d$};
+\draw[ar,blue!70!black,dashed,shorten >=4pt,shorten <=4pt] (5.6,1.8) -- (8.8,0.9);
+\draw[ar,blue!70!black,dashed,shorten >=4pt,shorten <=4pt] (8.8,1.8) -- (12.0,0.9);
+\draw[ar,green!45!black,shorten >=4pt,shorten <=4pt] (5.6,0) -- (8.8,0);
+\draw[ar,green!45!black,shorten >=4pt,shorten <=4pt] (8.8,0) -- (12.0,0);
+\node at (7.2,2.2) {$p$};
+\node at (10.4,2.2) {$p$};
+\node[anchor=north,align=center] at (8.8,-1.2) {$p\colon a\mapsto b,\ d\mapsto d$, applied twice:\\ only $d$ survives, $pp=\id_{\{d\}}$};
+\end{tikzpicture}
+\caption{Left: the set $\{a,b\}$ is not closed, since $F(a,b)=d$ lies outside it; every other subset of $A$ is closed. Right: $p$ is an isomorphism from $\{a,d\}$ onto $\{b,d\}$. It does not extend to an automorphism of $A$. The product $pp$ is defined exactly on $\{d\}$, which is again closed.}\label{fig:example}
+\end{figure}
+
+\leavevmode\phantomsection\label{d:wit}A finite $L$-structure $B$ with substructure $A$ is an \emph{EPPA-witness} for $A$ if every partial automorphism of $A$ extends to an automorphism of $B$. \leavevmode\phantomsection\label{d:coh}It is \emph{coherent} \cite[Definition~7.4]{HK} if there is a map $\Psi$ from the partial automorphisms of $A$ to $\Aut(B)$ such that $p\subseteq\Psi(p)$, and $\Psi(qp)=\Psi(q)\Psi(p)$ whenever $\ran p=\dom q$.
+
+\leavevmode\phantomsection\label{d:M}Let $\Mon(A)$ be the set of all partial automorphisms of $A$.
+
+\begin{lemma}\label{lem:monoid}
+If $A$ is finite, $\Mon(A)$ is a finite inverse monoid of partial bijections of $A$: it contains $\id_A$ and is closed under products and inverses.
+\end{lemma}
+
+\begin{proof}
+Intersections of closed sets are closed. If $p\colon C\to D$ is a partial automorphism and $C'\subseteq C$ is closed, then $p(C')$ is closed: for a tuple $\bar x$ from $C'$ we have $F_A(p\bar x)=F_D(p\bar x)=p(F_C(\bar x))\subseteq p(C')$. So $p$ restricts to an isomorphism from $C'$ onto $p(C')$. For partial automorphisms $p\colon C\to D$ and $q\colon C_1\to D_1$, the product $qp$ is therefore an isomorphism from $p^{-1}(D\cap C_1)$ onto $q(D\cap C_1)$, and both sets are closed. Inverses and $\id_A$ are clear.
+\end{proof}
+
+\section{Covers}\label{sec:covers}
+
+\leavevmode\phantomsection\label{d:order}Let $M$ be an inverse monoid. Its \emph{natural order} is given by $s\le t$ if $s=te$ for an idempotent $e$. For partial bijections the idempotents are partial identities and $s\le t$ means $s\subseteq t$. \leavevmode\phantomsection\label{d:sigma}The least congruence on $M$ whose quotient is a group is denoted $\sigma$. The monoid $M$ is \emph{$F$-inverse} if every $\sigma$-class has a greatest element. \leavevmode\phantomsection\label{d:S}An \emph{$F$-inverse cover} of $M$ is an $F$-inverse monoid $S$ with a surjective, idempotent-separating homomorphism $\varphi\colon S\to M$.
+
+For the structure of Figure~\ref{fig:example} the monoid $\Mon(A)$ has eleven elements. It contains the empty map, so $\sigma$ identifies everything, and there is no greatest element. Figure~\ref{fig:cover} shows a cover which repairs this.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,every node/.style={inner sep=2pt}]
+\node[text=red!75!black] (z) at (3,5.3) {$\emptyset$};
+\node (ab) at (0,6.5) {$a\mapsto b$};
+\node (ia) at (1.5,6.5) {$\id_a$};
+\node[text=red!75!black] (id) at (3,6.5) {$\id_d$};
+\node (ib) at (4.5,6.5) {$\id_b$};
+\node (ba) at (6,6.5) {$b\mapsto a$};
+\node[draw,thick] (p) at (0.3,8.0) {$p$};
+\node (iad) at (1.9,8.0) {$\id_{ad}$};
+\node (ibd) at (4.1,8.0) {$\id_{bd}$};
+\node[draw,thick] (q) at (5.7,8.0) {$p^{-1}$};
+\node[draw,thick] (iA) at (3,9.3) {$\id_A$};
+\draw (z) -- (ab) (z) -- (ia) (z) -- (id) (z) -- (ib) (z) -- (ba);
+\draw (ab) -- (p) (ia) -- (iad) (ib) -- (ibd) (ba) -- (q);
+\draw[red!75!black,thick] (id) -- (p) (id) -- (q);
+\draw (id) -- (iad) (id) -- (ibd) (iad) -- (iA) (ibd) -- (iA);
+\node[align=center] at (-1.9,8.8) {$\Mon(A)$,\\ 11 elements};
+\draw[ar] (3,4.2) -- node[right] {$\varphi$} (3,5.0);
+\draw[blue!70!black,rounded corners=5pt] (0.9,-0.45) rectangle (5.1,4.05);
+\node (z1) at (3,0) {$\emptyset$};
+\node (ia1) at (1.7,1.2) {$\id_a$};
+\node (id1) at (3,1.2) {$\id_d$};
+\node (ib1) at (4.3,1.2) {$\id_b$};
+\node (iad1) at (2.2,2.4) {$\id_{ad}$};
+\node (ibd1) at (3.8,2.4) {$\id_{bd}$};
+\node[draw,thick] (iA1) at (3,3.6) {$\id_A$};
+\draw (z1) -- (ia1) (z1) -- (id1) (z1) -- (ib1);
+\draw (ia1) -- (iad1) (id1) -- (iad1) (id1) -- (ibd1) (ib1) -- (ibd1);
+\draw (iad1) -- (iA1) (ibd1) -- (iA1);
+\draw[green!45!black,rounded corners=5pt] (-3.1,-0.45) rectangle (0.1,3.0);
+\node (zh) at (-1.5,0) {$\emptyset$};
+\node (abh) at (-2.35,1.2) {$a\mapsto b$};
+\node (idh) at (-0.65,1.2) {$\id_d$};
+\node[draw,thick] (ph) at (-1.5,2.4) {$p$};
+\draw (zh) -- (abh) -- (ph) -- (idh) -- (zh);
+\draw[orange!80!black,rounded corners=5pt] (5.9,-0.45) rectangle (9.1,3.0);
+\node (zk) at (7.5,0) {$\emptyset$};
+\node (idk) at (6.65,1.2) {$\id_d$};
+\node (bak) at (8.35,1.2) {$b\mapsto a$};
+\node[draw,thick] (qk) at (7.5,2.4) {$p^{-1}$};
+\draw (zk) -- (idk) -- (qk) -- (bak) -- (zk);
+\node at (-1.5,-0.85) {class $h$: $u_h=p$};
+\node at (3,-0.85) {class $1$: $u_1=\id_A$};
+\node at (7.5,-0.85) {class $h^2$: $u_{h^2}=p^{-1}$};
+\node[align=center] at (-1.5,3.8) {$S$,\\ 15 elements};
+\end{tikzpicture}
+\caption{Top: $\Mon(A)$ ordered by restriction, for the structure of Figure~\ref{fig:example}; $\id_{ad}$ stands for $\id_{\{a,d\}}$, and so on. The map $\id_d$ lies below three maximal elements (boxed). Bottom: a cover $S$ made by hand for this example, with $H=\{1,h,h^2\}$ of order three; it is not the output of the construction of \cite{ABO1}. The elements of $S$ are the pairs $(k,f)$ with $k\in H$, $f\in\Mon(A)$ and $f\subseteq u_k$. So $\emptyset$ and $\id_d$ occur three times, and each $\sigma$-class has a greatest element $m_k$, with $\varphi(m_k)=u_k$.}\label{fig:cover}
+\end{figure}
+
+\begin{theorem}[Auinger, Bitterlich and Otto {\cite[Theorem~2.4 and Lemma~2.5]{ABO1}}]\label{thm:abo}
+Every finite inverse monoid has a finite $F$-inverse cover.
+\end{theorem}
+
+\begin{lemma}\label{lem:cover}
+\leavevmode\phantomsection\label{d:u}Let $M$ be a finite inverse monoid of partial bijections of a set $Y$, containing $\id_Y$. There are a finite group $H$ and elements $u_h\in M$ $(h\in H)$ such that
+\begin{enumerate}
+\item[\textup{(i)}] $u_1=\id_Y$;
+\item[\textup{(ii)}] $u_{h^{-1}}=u_h^{-1}$;
+\item[\textup{(iii)}] $u_hu_k\subseteq u_{hk}$;
+\item[\textup{(iv)}] every $f\in M$ satisfies $f\subseteq u_h$ for some $h\in H$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Take $S$ and $\varphi$ as in Theorem~\ref{thm:abo}, put $H=S/\sigma$, \leavevmode\phantomsection\label{d:m}let $m_h$ be the greatest element of the class $h\in H$, and set $u_h=\varphi(m_h)$. The identity $1$ of $S$ lies in the identity class, so $1=m_1e$ for an idempotent $e$. Multiplying on the right by $e$ gives $e=m_1e=1$, hence $m_1=1$. Since $\varphi$ is surjective, $\varphi(1)$ is the identity of $M$, which proves (i). Inversion preserves the natural order and maps the class $h$ onto the class $h^{-1}$, so $m_{h^{-1}}=m_h^{-1}$, which gives (ii). The element $m_hm_k$ lies in the class $hk$, so $m_hm_k\le m_{hk}$; applying $\varphi$, which preserves the order, gives (iii). Finally $f=\varphi(s)$ for some $s\in S$, and $s\le m_h$ for the class $h$ of $s$, which gives (iv).
+\end{proof}
+
+The next lemma is used only for Theorem~\ref{thm:coherent}. It records that the construction of \cite{ABO1} can be made to respect symmetries, as discussed in \cite[\S2.6]{ABO1}.
+The proof passes through a chain of finite groups, drawn in Figure~\ref{fig:chain}; the point is to keep the action of the symmetry group at every step.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  stg/.style={bx,text width=4.2cm,minimum height=2.3cm}]
+\node[stg] (q0) at (0,0) {$Q_0$\\ finite; $[w]_{Q_0}=1$\\ forces $[w]_M$\\ to be idempotent};
+\node[stg,fill=blue!8] (q) at (5.5,0) {$Q$\\ intersect the images\\ $\gamma(N_0)$: same property,\\ and now $\Gamma$ acts};
+\node[stg,fill=blue!8] (cq) at (11,0) {$\Q$\\ Cayley graph of $Q$,\\ edges $E=Q\times\Sigma$;\\ $Q$ and $\Gamma$ act};
+\node[stg,fill=blue!8] (g) at (11,-3.3) {$G$\\ reflects $\Q$; the actions\\ of $Q$ and $\Gamma$ lift to $G$};
+\node[stg,fill=blue!8] (h) at (5.5,-3.3) {$H$\\ a subgroup of $G\rtimes Q$,\\ preserved by $\Gamma$};
+\node[stg,very thick,fill=blue!8] (s) at (0,-3.3) {$S$\\ $F$-inverse cover of $M$\\ with $\Gamma$ acting; hence\\ $u_{\gamma h}=\gamma\cdot u_h$};
+\draw[ar] (q0) -- (q);
+\draw[ar] (q) -- (cq);
+\draw[ar] (cq) -- (g);
+\draw[ar] (g) -- (h);
+\draw[ar] (h) -- (s);
+\end{tikzpicture}
+\caption{The chain of constructions behind Lemma~\ref{lem:symcover}, read along the arrows. The shaded boxes are those on which $\Gamma$ acts. The first group $Q_0$ need not be symmetric; symmetry is forced once, at the second step, and then carried along.}\label{fig:chain}
+\end{figure}
+
+\begin{lemma}\label{lem:symcover}
+In Lemma~\ref{lem:cover}, \leavevmode\phantomsection\label{d:gam}suppose a finite group $\Gamma$ acts on $M$ by monoid automorphisms $f\mapsto\gamma\cdot f$. Then $H$ and $u$ can be chosen with an action of $\Gamma$ on $H$ by group automorphisms such that $u_{\gamma\cdot h}=\gamma\cdot u_h$.
+\end{lemma}
+
+\begin{proof}
+\leavevmode\phantomsection\label{d:Sigma}Take as alphabet the set $\Sigma=M$ itself, and write $[w]_X$ for the value in $X$ of a word $w$ in the letters of $\Sigma$ and their formal inverses, where $X$ is an inverse monoid or group generated by $\Sigma$. Then $\Gamma$ permutes words, and $[\gamma w]_M=\gamma\cdot[w]_M$.
+
+\leavevmode\phantomsection\label{d:Q}By \cite[\S2.5]{ABO1} there is a finite $\Sigma$-generated group $Q_0$ such that $[w]_{Q_0}=1$ implies that $[w]_M$ is idempotent. Let $N_0$ be the kernel of the map from the free group on $\Sigma$ onto $Q_0$, and let $Q$ be the quotient of the free group by $\bigcap_{\gamma\in\Gamma}\gamma(N_0)$. Then $Q$ is finite, has the same property as $Q_0$, and $\Gamma$ acts on $Q$ by automorphisms permuting the generators.
+
+\leavevmode\phantomsection\label{d:G}Let $\Q$ be the Cayley graph of $Q$, with set of positive edges $E=Q\times\Sigma$, the edge $(q,a)$ going from $q$ to $q[a]_Q$. Both $Q$, by left multiplication, and $\Gamma$, by $(q,a)\mapsto(\gamma q,\gamma a)$, act on $\Q$ by automorphisms of oriented graphs. By \cite[Lemma~2.5]{ABO1} there is a finite $E$-generated group $G$ which reflects the structure of $\Q$ in the sense of \cite[Definition~2.3]{ABO1}, and in which every permutation of $E$ induced by an automorphism of $\Q$ extends to an automorphism of $G$. So $Q$ and $\Gamma$ act on $G$. Write ${}^q\xi$ for the action of $q\in Q$ on $\xi\in G$. Checking on generators gives $\gamma({}^q\xi)={}^{\gamma q}(\gamma\xi)$. Hence $(\xi,q)\mapsto(\gamma\xi,\gamma q)$ is an automorphism of the semidirect product $G\rtimes Q$. Let $H$ be the subgroup of $G\rtimes Q$ generated by the elements $([(1,a)]_G,[a]_Q)$ with $a\in\Sigma$, as in \cite[(2.3)]{ABO1}. The automorphism just described sends the generator for $a$ to the generator for $\gamma a$, so it preserves $H$.
+
+By \cite[Theorem~2.4]{ABO1} the monoid $S=\{([w]_H,[w]_M)\}$, with the projection $\varphi$ to $M$, is a finite $F$-inverse cover of $M$, and the $\sigma$-classes of $S$ are the fibres of the projection to $H$. Since $([\gamma w]_H,[\gamma w]_M)=(\gamma[w]_H,\gamma\cdot[w]_M)$, the group $\Gamma$ acts on $S$ by automorphisms and $\varphi$ is equivariant. So $m_{\gamma h}=\gamma m_h$, and $u_h=\varphi(m_h)$ satisfies $u_{\gamma h}=\gamma\cdot u_h$. Properties (i)--(iv) follow as in Lemma~\ref{lem:cover}.
+\end{proof}
+
+\section{Gluing copies}\label{sec:gluing}
+
+\leavevmode\phantomsection\label{d:datum}Let $C$ be a finite $L$-structure. A \emph{gluing datum} $(H,u)$ for $C$ consists of a finite group $H$ and partial automorphisms $u_h\in\Mon(C)$ satisfying (i)--(iii) of Lemma~\ref{lem:cover}, with $Y=C$. \leavevmode\phantomsection\label{d:sim}On $H\times C$ define $(g,a)\sim(k,b)$ to mean that $a\in\dom u_{k^{-1}g}$ and $b=u_{k^{-1}g}(a)$. Property (i) gives reflexivity, (ii) symmetry and (iii) transitivity. \leavevmode\phantomsection\label{d:B}Let $C[H,u]=(H\times C)/{\sim}$, write $[g,a]$ for the class of $(g,a)$, \leavevmode\phantomsection\label{d:iota}and put $\iota_g(a)=[g,a]$. By (i) each $\iota_g$ is injective. By definition, for $g,k\in H$,
+\begin{equation}\label{eq:overlap}
+\iota_g(a)\in\iota_k(C)\iff a\in\dom u_{k^{-1}g},\qquad\text{and then}\quad \iota_g(a)=\iota_k(u_{k^{-1}g}a).
+\end{equation}
+So two copies overlap in the domain of a single partial automorphism, which is closed.
+
+Make $C[H,u]$ an $L$-structure as follows. \leavevmode\phantomsection\label{d:RC}For a relation symbol $R$ let $R_{C[H,u]}=\bigcup_{g\in H}\iota_g(R_C)$. For a function symbol $F$ and a tuple $\bar x$, if $\bar x=\iota_g(\bar a)$ for some $g$ and $\bar a$, let $F_{C[H,u]}(\bar x)=\iota_g(F_C(\bar a))$; otherwise let it be empty. \leavevmode\phantomsection\label{d:lambda}For $h\in H$ put $\lambda_h[g,a]=[hg,a]$, which is well defined because $(hk)^{-1}(hg)=k^{-1}g$.
+
+Figure~\ref{fig:glue} carries this out for the structure $C=A$ of Figure~\ref{fig:example} and the group of order three of Figure~\ref{fig:cover}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node at (-0.5,2) {$a$};
+\node at (-0.5,1) {$b$};
+\node at (-0.5,0) {$d$};
+\node[dot,blue!70!black] at (0,2) {};
+\node[dot,blue!70!black] at (0,1) {};
+\node[sq,blue!70!black] at (0,0) {};
+\node[dot,green!45!black] at (1.8,2) {};
+\node[dot,green!45!black] at (1.8,1) {};
+\node[sq,green!45!black] at (1.8,0) {};
+\node[dot,orange!80!black] at (3.6,2) {};
+\node[dot,orange!80!black] at (3.6,1) {};
+\node[sq,orange!80!black] at (3.6,0) {};
+\draw[dashed,shorten >=4pt,shorten <=4pt] (0,1) -- (1.8,2);
+\draw[dashed,shorten >=4pt,shorten <=4pt] (1.8,1) -- (3.6,2);
+\draw[dashed,shorten >=4pt,shorten <=4pt] (3.6,1) .. controls (5.2,3.4) and (0.8,3.4) .. (0,2);
+\draw[dashed,shorten >=4pt,shorten <=4pt] (0,0) -- (1.8,0);
+\draw[dashed,shorten >=4pt,shorten <=4pt] (1.8,0) -- (3.6,0);
+\node at (0,-0.55) {$\{1\}\times A$};
+\node at (1.8,-0.55) {$\{h\}\times A$};
+\node at (3.6,-0.55) {$\{h^2\}\times A$};
+\draw[ar] (5.0,1.2) -- node[above] {$/{\sim}$} (6.4,1.2);
+\coordinate (O) at (10.2,1.2);
+\coordinate (x) at (10.2,3.8);
+\coordinate (y) at (12.45,-0.1);
+\coordinate (w) at (7.95,-0.1);
+\fill[blue!12] (O) -- (x) -- (y) -- cycle;
+\fill[green!14] (O) -- (y) -- (w) -- cycle;
+\fill[orange!18] (O) -- (w) -- (x) -- cycle;
+\draw (O) -- (x) (O) -- (y) (O) -- (w);
+\node[sq] at (O) {};
+\node[dot] at (x) {};
+\node[dot] at (y) {};
+\node[dot] at (w) {};
+\draw[ar,shorten >=3pt,shorten <=3pt] (x) -- (y);
+\draw[ar,shorten >=3pt,shorten <=3pt] (y) -- (w);
+\draw[ar,shorten >=3pt,shorten <=3pt] (w) -- (x);
+\node at (10.8,1.55) {$\iota_1(A)$};
+\node at (10.2,0.3) {$\iota_h(A)$};
+\node at (9.6,1.55) {$\iota_{h^2}(A)$};
+\node[font=\footnotesize,inner sep=1pt] at (10.2,0.8) {$[1,d]$};
+\node at (10.2,4.2) {$[1,a]=[h^2,b]$};
+\node at (12.45,-0.5) {$[1,b]=[h,a]$};
+\node at (7.95,-0.5) {$[h,b]=[h^2,a]$};
+\draw[ar] ([shift={(58:3.25)}]O) arc[start angle=58,end angle=8,radius=3.25];
+\node at (13.25,3.15) {$\lambda_h$};
+\end{tikzpicture}
+\caption{Left: three disjoint copies of $A$; dashed lines join the pairs identified by $\sim$. Right: the structure $B=A[H,u]$ with four points. Each shaded triangle is one copy, the square marks the point where $R$ holds, and each outer arrow says that $F$ of its tail and head is $[1,d]=[h,d]=[h^2,d]$. Two copies meet along an edge from the centre; seen from the two copies, it is $\{a,d\}$ in one and $\{b,d\}$ in the other, the domains of $p$ and of $p^{-1}$, both closed. The translation $\lambda_h$ turns the picture by a third; on $\iota_1(A)$ it sends $[1,a]$ to $[1,b]$ and fixes $[1,d]$, so it extends $p$.}\label{fig:glue}
+\end{figure}
+
+\begin{proposition}\label{prop:gluing}
+Let $(H,u)$ be a gluing datum for $C$ and $B=C[H,u]$.
+\begin{enumerate}
+\item[\textup{(1)}] The structure $B$ is well defined, $|B|\le|H|\,|C|$, and every $\iota_g$ is an embedding of $C$ into $B$.
+\item[\textup{(2)}] The map $h\mapsto\lambda_h$ is a homomorphism $H\to\Aut(B)$, and $\lambda_h\iota_g=\iota_{hg}$.
+\item[\textup{(3)}] If $f\in\Mon(C)$ and $f\subseteq u_h$, then $\lambda_h(\iota_1a)=\iota_1(fa)$ for all $a\in\dom f$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Suppose $\bar x=\iota_g(\bar a)=\iota_k(\bar b)$ and put $v=u_{k^{-1}g}$. By \eqref{eq:overlap} the entries of $\bar a$ lie in $\dom v$ and $\bar b=v\bar a$. Since $\dom v$ is closed, $F_C(\bar a)\subseteq\dom v$, and since $v$ is an isomorphism, $v(F_C(\bar a))=F_C(\bar b)$. By \eqref{eq:overlap} again, $\iota_g(F_C\bar a)=\iota_k(F_C\bar b)$. So $F_B$ is well defined. This includes $n=0$, where the tuple is empty and lies in every copy.
+
+If $\iota_g(\bar a)\in R_B$, then $\iota_g(\bar a)=\iota_k(\bar b)$ with $\bar b\in R_C$. With $v$ as above, $\bar b=v\bar a$, so $\bar a\in R_C$. Together with the definitions of $R_B$ and $F_B$ this shows that $\iota_g$ is an embedding. The bound on $|B|$ is clear.
+
+(2) $\lambda_h$ is a bijection with inverse $\lambda_{h^{-1}}$, and $\lambda_h\iota_g=\iota_{hg}$. So $\lambda_h$ permutes the copies compatibly with the maps $\iota_g$. It therefore preserves every $R_B$, and it satisfies $F_B(\lambda_h\bar x)=\lambda_h F_B(\bar x)$ for tuples $\bar x$ lying in a copy. A tuple lying in no copy is mapped to a tuple lying in no copy. The same holds for $\lambda_{h^{-1}}$.
+
+(3) By \eqref{eq:overlap} with $k=1$, $\lambda_h(\iota_1a)=\iota_h(a)=\iota_1(u_ha)=\iota_1(fa)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Apply Lemma~\ref{lem:cover} to $M=\Mon(A)$, which is allowed by Lemma~\ref{lem:monoid}. Then $(H,u)$ is a gluing datum for $A$. Let $B=A[H,u]$ and identify $A$ with $\iota_1(A)$, a substructure of $B$ by Proposition~\ref{prop:gluing}(1). Given $f\in\Mon(A)$, choose $h$ with $f\subseteq u_h$ by property (iv); then $\lambda_h$ extends $f$ by Proposition~\ref{prop:gluing}(3). This is (a). If $F$ has positive arity and $F_B(\bar x)\ne\emptyset$, then $\bar x$ lies in some $\iota_g(A)$ by the definition of $F_B$. This is (b). \qed
+
+The automorphisms used are the translations $\lambda_h$, the group $H$ depends only on the abstract inverse monoid $\Mon(A)$, and $|B|\le|H|\,|A|$.
+
+\section{Coherence}\label{sec:coherence}
+
+We use the following criterion, which is \cite[Lemma~3.1]{BHK}; we include the short proof.
+The idea is to move every partial automorphism to a fixed representative $D$, extend it there, and move it back; Figure~\ref{fig:criterion} shows why composition is then respected.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node (c0) at (0,2.6) {$C$};
+\node (c1) at (6,2.6) {$C'$};
+\node (c2) at (12,2.6) {$C''$};
+\node (d0) at (0,0) {$D$};
+\node (d1) at (6,0) {$D$};
+\node (d2) at (12,0) {$D$};
+\draw[ar,dashed] (c0) -- node[above] {$p$} (c1);
+\draw[ar,dashed] (c1) -- node[above] {$q$} (c2);
+\draw[ar,blue!70!black] (c0) -- node[left,text=black] {$\hat f_C^{-1}$} (d0);
+\draw[ar,blue!70!black] (d0) -- node[below,text=black] {$\rho_D(f_{C'}^{-1}pf_C)$} (d1);
+\draw[ar,red!75!black] ([xshift=-5pt]d1.north) -- node[left,text=black] {$\hat f_{C'}$} ([xshift=-5pt]c1.south);
+\draw[ar,red!75!black] ([xshift=5pt]c1.south) -- node[right,text=black] {$\hat f_{C'}^{-1}$} ([xshift=5pt]d1.north);
+\draw[ar,blue!70!black] (d1) -- node[below,text=black] {$\rho_D(f_{C''}^{-1}qf_{C'})$} (d2);
+\draw[ar,blue!70!black] (d2) -- node[right,text=black] {$\hat f_{C''}$} (c2);
+\end{tikzpicture}
+\caption{The extension $\Psi(p)$ of Lemma~\ref{lem:criterion} goes down by $\hat f_C^{-1}$, along by $\rho_D$ and up by $\hat f_{C'}$. In $\Psi(q)\Psi(p)$ the two middle vertical steps (red) cancel, and the two bottom steps compose to $\rho_D(f_{C''}^{-1}qpf_C)$ because $\rho_D$ is a homomorphism.}\label{fig:criterion}
+\end{figure}
+
+\begin{lemma}\label{lem:criterion}
+\leavevmode\phantomsection\label{d:rhoD}Let $B$ be an EPPA-witness for $A$. Suppose that for every substructure $D$ of $A$ there is a homomorphism $\rho_D\colon\Aut(D)\to\Aut(B)$ with $\tau\subseteq\rho_D(\tau)$. Then $B$ is coherent.
+\end{lemma}
+
+\begin{proof}
+\leavevmode\phantomsection\label{d:fC}In each isomorphism class of substructures of $A$ choose a representative $D$. For every $C$ in the class choose an isomorphism $f_C\colon D\to C$ and an automorphism $\hat f_C$ of $B$ extending it. For a partial automorphism $p\colon C\to C'$ let $\Psi(p)=\hat f_{C'}\,\rho_D(f_{C'}^{-1}pf_C)\,\hat f_C^{-1}$. Then $\Psi(p)$ extends $p$. If $q\colon C'\to C''$, the factors $\hat f_{C'}^{-1}\hat f_{C'}$ cancel in $\Psi(q)\Psi(p)$, and since $\rho_D$ is a homomorphism the result is $\Psi(qp)$.
+\end{proof}
+
+The homomorphisms $\rho_D$ come in two steps. The first makes $\Aut(D)$ act on some structure containing a copy of $A$, by gluing copies of $A$ along $D$ only; Figure~\ref{fig:oneD} shows the smallest interesting case.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[green!45!black,dashed,rounded corners=4pt] (-0.75,-0.05) rectangle (0.4,2.45);
+\node[dot] (a) at (0,2) {};
+\node[dot] (b) at (0,0.4) {};
+\node[dot] (d) at (2.2,1.2) {};
+\node[left=2pt] at (a) {$a$};
+\node[left=2pt] at (b) {$b$};
+\node[right=2pt] at (d) {$d$};
+\draw[ar,shorten >=2pt,shorten <=2pt] (a) -- node[above] {$b$} (d);
+\node at (-0.2,-0.4) {$D$};
+\node[anchor=north,align=center] at (0.7,-0.9) {$A$: $F(a,d)=b$,\\ $D=\{a,b\}$};
+\coordinate (m) at (8.3,2.0);
+\coordinate (n) at (8.3,0.4);
+\coordinate (l) at (5.6,1.2);
+\coordinate (r) at (11.0,1.2);
+\fill[blue!12] (m) -- (n) -- (l) -- cycle;
+\fill[orange!18] (m) -- (n) -- (r) -- cycle;
+\draw[green!45!black,dashed] (m) -- (n);
+\node[dot] at (m) {};
+\node[dot] at (n) {};
+\node[dot] at (l) {};
+\node[dot] at (r) {};
+\draw[ar,shorten >=3pt,shorten <=3pt] (m) -- node[above left] {$[1,b]$} (l);
+\draw[ar,shorten >=3pt,shorten <=3pt] (n) -- node[below right] {$[1,a]$} (r);
+\node at (7.35,1.2) {$\iota_1(A)$};
+\node at (9.25,1.2) {$\iota_\tau(A)$};
+\node[left=2pt] at (l) {$[1,d]$};
+\node[right=2pt] at (r) {$[\tau,d]$};
+\node at (8.3,2.4) {$[1,a]=[\tau,b]$};
+\node at (8.3,0.0) {$[1,b]=[\tau,a]$};
+\node[anchor=north,align=center] at (8.3,-0.9) {$A_D$: two copies glued along $D$,\\ crosswise};
+\end{tikzpicture}
+\caption{The structure $A_D$ of Lemma~\ref{lem:oneD} when $F(a,d)=b$ is the only value in $A$, and $D=\{a,b\}$, so that $\Aut(D)=\{1,\tau\}$ with $\tau$ swapping $a$ and $b$. The arrow from $a$ to $d$, labelled $b$, says that $F(a,d)=b$. The swap does not extend to an automorphism of $A$. In $A_D$ the translation $\lambda^D_\tau$ is the half turn of the picture: it swaps $[1,a]$ with $[1,b]$, as $\tau$ does, and $[1,d]$ with $[\tau,d]$.}\label{fig:oneD}
+\end{figure}
+
+The second step puts all the structures $A_D$ side by side and uses one witness $B$ for the whole union, inside which the base copy of $A$ can be carried onto the copy in any part (Figure~\ref{fig:union}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[thick,rounded corners=8pt] (-0.6,-1.1) rectangle (14.6,4.7);
+\node at (14.15,-0.82) {$B$};
+\draw[dashed,rounded corners=6pt] (-0.3,-0.55) rectangle (14.3,4.2);
+\fill[blue!8,rounded corners=5pt] (0,0) rectangle (4.5,3.35);
+\fill[orange!14,rounded corners=5pt] (9.5,0) rectangle (14,3.35);
+\draw[rounded corners=4pt] (0.5,0.5) rectangle (4.0,2.95);
+\draw[rounded corners=4pt] (10.0,0.5) rectangle (13.5,2.95);
+\node at (2.25,3.75) {part $A_A$};
+\node at (11.75,3.75) {part $A_D$};
+\node at (2.25,0.24) {$A=j_A(A)$};
+\node at (11.75,0.24) {$j_D(A)$};
+\node[dot] (d) at (2.25,2.25) {};
+\node[dot] (td) at (2.25,1.2) {};
+\node[dot] (jd) at (11.5,2.25) {};
+\node[dot] (jtd) at (11.5,1.2) {};
+\node at (2.25,2.63) {$d$};
+\node at (2.25,0.82) {$\tau d$};
+\node at (11.5,2.63) {$j_D(d)$};
+\node at (11.5,0.82) {$j_D(\tau d)$};
+\draw[ar,shorten >=3pt,shorten <=3pt] (d) -- node[above] {$\beta_D$} (jd);
+\draw[ar,shorten >=3pt,shorten <=3pt] (jd) -- node[right] {$\theta_{\alpha_D(\tau)}$} (jtd);
+\draw[ar,shorten >=3pt,shorten <=3pt] (jtd) -- node[below] {$\beta_D^{-1}$} (td);
+\draw[ar,dashed,blue!70!black,shorten >=3pt,shorten <=3pt] (d) -- node[left,text=black] {$\rho_D(\tau)$} (td);
+\node[align=center] at (7,0.05) {$C$: one part $A_D$\\ for every $D$};
+\end{tikzpicture}
+\caption{The definition $\rho_D(\tau)=\beta_D^{-1}\,\theta_{\alpha_D(\tau)}\,\beta_D$; here $A_A$ is the part belonging to $D=A$. Follow a point $d$ of $D$: $\beta_D$ takes it into the part $A_D$, there $\theta_{\alpha_D(\tau)}$ acts as $\lambda^D_\tau$, and $\beta_D^{-1}$ brings the result back to $\tau d$. So $\rho_D(\tau)$ extends $\tau$, and it is a homomorphism because it is a conjugate of one.}\label{fig:union}
+\end{figure}
+
+\begin{lemma}\label{lem:oneD}
+\leavevmode\phantomsection\label{d:AD}Let $D$ be a substructure of the finite $L$-structure $A$. There are a finite $L$-structure $A_D$, an embedding $j_D\colon A\to A_D$ and a homomorphism $\lambda^D\colon\Aut(D)\to\Aut(A_D)$ with $\lambda^D_\tau j_D(d)=j_D(\tau d)$ for $d\in D$. Every tuple on which a function of positive arity has a nonempty value in $A_D$ lies in the image of an embedding of $A$ into $A_D$.
+\end{lemma}
+
+\begin{proof}
+Take $H=\Aut(D)$, with $u_1=\id_A$ and $u_\tau=\tau$, a partial automorphism of $A$ with domain $D$, for $\tau\ne1$. Properties (i) and (ii) are clear. In (iii) the only case needing a remark is $h,k\ne1$ with $hk=1$, where $u_hu_k=\id_D\subseteq\id_A$. So $(H,u)$ is a gluing datum. Let $A_D=A[H,u]$, $j_D=\iota_1$ and $\lambda^D=\lambda$, and apply Proposition~\ref{prop:gluing}, using (3) with $f=\tau$. The last sentence holds by the definition of the functions of $A[H,u]$.
+\end{proof}
+
+\begin{lemma}\label{lem:symwit}
+\leavevmode\phantomsection\label{d:theta}Every finite $L$-structure $C$ has an EPPA-witness $B$ with a homomorphism $\theta\colon\Aut(C)\to\Aut(B)$ such that $\gamma\subseteq\theta_\gamma$. Every tuple on which a function of positive arity has a nonempty value in $B$ lies in the image of an embedding of $C$ into $B$.
+\end{lemma}
+
+\begin{proof}
+The group $\Gamma=\Aut(C)$ acts on $\Mon(C)$ by $\gamma\cdot f=\gamma f\gamma^{-1}$. Lemma~\ref{lem:symcover} gives a gluing datum $(H,u)$ with property (iv) and an action of $\Gamma$ on $H$ with $u_{\gamma h}=\gamma u_h\gamma^{-1}$. Let $B=C[H,u]$. As in Section~\ref{sec:proof}, $B$ is an EPPA-witness for $C=\iota_1(C)$ and the last sentence holds. Define $\theta_\gamma[h,a]=[\gamma h,\gamma a]$. If $b=u_{k^{-1}h}a$, then $\gamma b=u_{(\gamma k)^{-1}(\gamma h)}(\gamma a)$, so $\theta_\gamma$ is well defined. Clearly $\theta_\gamma\theta_\delta=\theta_{\gamma\delta}$, $\theta_1$ is the identity, and $\theta_\gamma\iota_h=\iota_{\gamma h}\gamma$. The last identity shows, as for $\lambda_h$ in Proposition~\ref{prop:gluing}(2), that $\theta_\gamma$ is an automorphism of $B$. Taking $h=1$ shows that it extends $\gamma$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coherent} when $L$ has no constants]
+\leavevmode\phantomsection\label{d:C}Let $C$ be the disjoint union of the structures $A_D$ of Lemma~\ref{lem:oneD}, over all substructures $D$ of $A$: relations are unions, and a function of positive arity has on a tuple inside one part its value there, and the empty value on a tuple meeting two parts. Relations of arity $0$ agree in all parts. Each $A_D$ is a substructure of $C$. Take $B$ and $\theta$ for $C$ as in Lemma~\ref{lem:symwit}, and identify $A$ with its copy $j_A(A)$ in the part $D=A$, so $j_A$ becomes the inclusion. Every partial automorphism of $A$ is a partial automorphism of $C$, so $B$ is an EPPA-witness for $A$.
+
+\leavevmode\phantomsection\label{d:rho}Fix a substructure $D$ of $A$. The map $j_D\colon A\to j_D(A)$ is an isomorphism between substructures of $C$, so some $\beta_D\in\Aut(B)$ extends it. For $\tau\in\Aut(D)$ let $\alpha_D(\tau)\in\Aut(C)$ act as $\lambda^D_\tau$ on the part $A_D$ and as the identity on the other parts. Then $\rho_D(\tau)=\beta_D^{-1}\,\theta_{\alpha_D(\tau)}\,\beta_D$ is a homomorphism $\Aut(D)\to\Aut(B)$, and for $d\in D$,
+\[
+\rho_D(\tau)(d)=\beta_D^{-1}\lambda^D_\tau j_D(d)=\beta_D^{-1}j_D(\tau d)=\tau d .
+\]
+By Lemma~\ref{lem:criterion}, $B$ is coherent.
+
+For (b), if $F_B(\bar x)\ne\emptyset$ with $F$ of positive arity, then $\bar x=e(\bar c)$ for an embedding $e\colon C\to B$ with $F_C(\bar c)\ne\emptyset$. So $\bar c$ lies in one part $A_D$, and by Lemma~\ref{lem:oneD} in the image of an embedding $e'\colon A\to A_D$. Then $ee'$ is the embedding required.
+\end{proof}
+
+Constants cannot be treated by a disjoint union, since a constant has one value for the whole structure. They are turned into unary functions and recovered afterwards by cutting out the part of $B'$ on which these have the right values (Figure~\ref{fig:constants}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[thick,rounded corners=8pt] (-0.6,-0.9) rectangle (13.4,3.8);
+\node at (12.95,-0.6) {$B'$};
+\fill[blue!8,rounded corners=6pt] (0,-0.3) rectangle (5.8,3.3);
+\draw[blue!70!black,rounded corners=6pt] (0,-0.3) rectangle (5.8,3.3);
+\node at (5.35,0) {$B$};
+\node[sq] (a) at (3.6,1.5) {};
+\node[dot] (b) at (1.3,2.5) {};
+\node[dot] (eb) at (1.3,0.5) {};
+\node[right=3pt] at (a) {$a$};
+\node[left=2pt] at (b) {$b$};
+\node[left=2pt] at (eb) {$e'(b)$};
+\draw[ar,shorten >=3pt,shorten <=3pt] (b) -- node[above] {$c'$} (a);
+\draw[ar,shorten >=3pt,shorten <=3pt] (eb) -- node[below] {$c'$} (a);
+\node[sq] (ea) at (10.9,1.5) {};
+\node[dot] (e2) at (8.4,1.5) {};
+\node[right=3pt] at (ea) {$e(a)$};
+\node[left=2pt] at (e2) {$e(b)$};
+\draw[ar,shorten >=3pt,shorten <=3pt] (e2) -- node[above] {$c'$} (ea);
+\node at (9.65,0.4) {a copy with $e(a)\neq a$};
+\end{tikzpicture}
+\caption{A case with one constant $c$, where $A=\{a,b\}$ and $c_A()=\{a\}$. An arrow labelled $c'$ goes from a point to the value of $c'$ there; $c'$ sends each square to itself. The set $B$ consists of the points that $c'$ sends to $a$. Every copy of $A'$ lies wholly inside $B$ (if it sends $a$ to $a$) or wholly outside. So a copy with one point in $B$ survives the cut whole, which is what condition~\textup{(b)} needs.}\label{fig:constants}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coherent} in general]
+\leavevmode\phantomsection\label{d:prime}Let $L'$ arise from $L$ by replacing each constant $c$ by a unary function symbol $c'$, and let $A'$ be the $L'$-structure on the set $A$ with $c'_{A'}(x)=c_A()$ for all $x$. Every substructure of $A$ contains $c_A()$, and every partial automorphism of $A$ maps $c_A()$ onto itself. So it is also a partial automorphism of $A'$. Let $B'$ be given for $A'$ by the previous case, with the map $\Psi'$, and let
+\[
+B=\{x\in B': c'_{B'}(x)=c_A()\ \text{for every constant }c\}.
+\]
+Give $B$ the restricted relations, \leavevmode\phantomsection\label{d:cA}put $c_B()=c_A()$ for constants, and $F_B(\bar x)=F_{B'}(\bar x)\cap B$ for function symbols $F$ of positive arity in $L$. Then $A$ is a substructure of $B$. For a partial automorphism $p$ of $A$, the automorphism $\Psi'(p)$ extends $p$, hence preserves each set $c_A()$, hence preserves $B$. So $\Psi(p)=\Psi'(p)|_B$ is an automorphism of $B$ extending $p$, and $\Psi$ is coherent. Finally, suppose $\bar x$ is a tuple of positive length from $B$ with $F_B(\bar x)\ne\emptyset$. By (b) for $B'$, $\bar x$ lies in $e(A')$ for an embedding $e\colon A'\to B'$. Writing an entry of $\bar x$ as $e(a)$ gives $c_A()=c'_{B'}(e(a))=e(c_A())$ for each constant $c$. Hence $c'_{B'}(e(a_1))=c_A()$ for every $a_1\in A$, so $e(A)\subseteq B$ and $e$ is an embedding of $A$ into $B$.
+\end{proof}
+
+\section{Consequences}\label{sec:cons}
+
+The statements below use only Theorems~\ref{thm:main} and~\ref{thm:coherent}, including condition (b).
+For total operations the structure $B$ may have values missing; Figure~\ref{fig:total} shows a case and how they are filled.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[dot] (e0) at (2,3.3) {};
+\node[dot] (e1) at (3.5,1.8) {};
+\node[dot] (e2) at (2,0.3) {};
+\node[dot] (e3) at (0.5,1.8) {};
+\draw[red!75!black,dashed,shorten >=3pt,shorten <=3pt] (e0) -- (e2);
+\draw[red!75!black,dashed,shorten >=3pt,shorten <=3pt] (e1) -- (e3);
+\draw[ar,shorten >=3pt,shorten <=3pt] (e1) -- (e0);
+\draw[ar,shorten >=3pt,shorten <=3pt] (e2) -- (e1);
+\draw[ar,shorten >=3pt,shorten <=3pt] (e3) -- (e2);
+\draw[ar,shorten >=3pt,shorten <=3pt] (e0) -- (e3);
+\node at (2,3.7) {$[1,a]$};
+\node at (4.1,1.8) {$[h,a]$};
+\node at (2,-0.1) {$[h^2,a]$};
+\node at (-0.15,1.8) {$[h^3,a]$};
+\begin{scope}[font=\footnotesize]
+\fill[red!12] (8.725,2.775) rectangle (9.975,3.325);
+\fill[red!12] (9.975,2.225) rectangle (11.225,2.775);
+\fill[red!12] (6.225,1.675) rectangle (7.475,2.225);
+\fill[red!12] (7.475,1.125) rectangle (8.725,1.675);
+\draw (4.975,3.325) -- (12.475,3.325);
+\draw (6.225,3.875) -- (6.225,0.575);
+\node at (5.6,3.6) {$F$};
+\node at (6.85,3.6) {$[1,a]$};
+\node at (8.1,3.6) {$[h,a]$};
+\node at (9.35,3.6) {$[h^2,a]$};
+\node at (10.6,3.6) {$[h^3,a]$};
+\node at (11.85,3.6) {$\infty$};
+\node at (5.6,3.05) {$[1,a]$};
+\node at (5.6,2.5) {$[h,a]$};
+\node at (5.6,1.95) {$[h^2,a]$};
+\node at (5.6,1.4) {$[h^3,a]$};
+\node at (5.6,0.85) {$\infty$};
+\node at (6.85,3.05) {$[1,a]$};
+\node at (8.1,3.05) {$[1,a]$};
+\node at (9.35,3.05) {$\infty$};
+\node at (10.6,3.05) {$[h^3,a]$};
+\node at (11.85,3.05) {$\infty$};
+\node at (6.85,2.5) {$[1,a]$};
+\node at (8.1,2.5) {$[h,a]$};
+\node at (9.35,2.5) {$[h,a]$};
+\node at (10.6,2.5) {$\infty$};
+\node at (11.85,2.5) {$\infty$};
+\node at (6.85,1.95) {$\infty$};
+\node at (8.1,1.95) {$[h,a]$};
+\node at (9.35,1.95) {$[h^2,a]$};
+\node at (10.6,1.95) {$[h^2,a]$};
+\node at (11.85,1.95) {$\infty$};
+\node at (6.85,1.4) {$[h^3,a]$};
+\node at (8.1,1.4) {$\infty$};
+\node at (9.35,1.4) {$[h^2,a]$};
+\node at (10.6,1.4) {$[h^3,a]$};
+\node at (11.85,1.4) {$\infty$};
+\node at (6.85,0.85) {$\infty$};
+\node at (8.1,0.85) {$\infty$};
+\node at (9.35,0.85) {$\infty$};
+\node at (10.6,0.85) {$\infty$};
+\node at (11.85,0.85) {$\infty$};
+\end{scope}
+\end{tikzpicture}
+\caption{Here $A=\{a,b\}$ with the total binary function $F$ given by $F(a,a)=a$, $F(b,b)=b$ and $F(a,b)=F(b,a)=a$. Left: a small witness $B$ found by hand, made of four copies of $A$, with $H$ cyclic of order four and $u_h\colon a\mapsto b$. At each point $x$ we have $F_B(x,x)=x$; on the two ends of a solid edge, in either order, the value of $F_B$ is the end with the arrowhead. The two dashed pairs lie in no copy, so $F_B$ is empty on them. Right: the table of $F$ on $B^\infty$; the shaded entries are those two pairs, in both orders. Turning the square permutes rows, columns and entries alike.}\label{fig:total}
+\end{figure}
+
+\begin{corollary}\label{cor:binary}
+The class of all finite structures with one partial binary function has coherent EPPA. So Question~8.14 of \cite{HK} has a positive answer. The same holds for any language, with functions partial or set-valued.
+\end{corollary}
+
+\begin{proof}
+Take $B$ as in Theorem~\ref{thm:coherent}. By (b) for positive arity, and because $F_B()=F_A()$ for constants, every nonempty value of $F_B$ has the cardinality of a value of $F_A$. So partial functions remain partial.
+\end{proof}
+
+\begin{corollary}\label{cor:total}
+\leavevmode\phantomsection\label{d:infty}Let $L$ be a language and consider $L$-structures in the usual sense, where every function is total and single-valued. The class of all such finite structures has coherent EPPA. In particular finite magmas do.
+\end{corollary}
+
+\begin{proof}
+Take $B$ and $\Psi$ as in Theorem~\ref{thm:coherent} for $A$. By (b) the functions of $B$ are partial. \leavevmode\phantomsection\label{d:pt}Add one new point $\infty$, put $F(\bar x)=\infty$ whenever $F_B(\bar x)$ is empty or $\bar x$ contains $\infty$, keep the other values, and keep the relations. The result $B^\infty$ is a structure with total functions. It contains $A$ as a substructure, because $A$ already has all its values in $A$. Extending each $\Psi(p)$ by $\infty\mapsto\infty$ gives automorphisms of $B^\infty$, coherently.
+\end{proof}
+
+\leavevmode\phantomsection\label{d:steiner}Let $r\ge t\ge2$. A \emph{partial Steiner $(r,t)$-system} is a set of points with a family of $r$-element \emph{blocks} (a typical one is written $b$) such that every $t$ points lie in at most one block. A set of points is \emph{closed} if it contains every block in which it has at least $t$ points; a \emph{closed subsystem} is a closed set with the blocks inside it. For $(r,t)=(3,2)$ these are partial Steiner triple systems.
+
+The restriction to closed subsystems in the next corollary cannot be dropped, as Figure~\ref{fig:steiner} shows; its lower half shows how the next two corollaries are related.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[very thick,blue!70!black] (0,5.2) -- (4,5.2);
+\node[dot] (a) at (0,5.2) {};
+\node[dot] (b) at (2,5.2) {};
+\node[dot] (d) at (4,5.2) {};
+\node[dot] (x) at (2,3.7) {};
+\node[above=3pt] at (a) {$a$};
+\node[above=3pt] at (b) {$b$};
+\node[above=3pt] at (d) {$d$};
+\node[below=3pt] at (x) {$x$};
+\draw[ar,dashed,red!75!black,shorten >=4pt,shorten <=4pt] (b) -- node[right,text=black] {$b\mapsto x$} (x);
+\draw[ar,dashed,red!75!black,shorten >=1pt,shorten <=1pt] (a) to[out=245,in=295,min distance=12mm] (a);
+\node at (0,3.95) {$a\mapsto a$};
+\node[anchor=west,align=left] at (5.2,4.55) {$A$ has one block, $\{a,b,d\}$.\\ The points $a,b$ lie in a block of $A$;\\ the points $a,x$ lie in none, and in none\\ of any $B$ having $A$ as a closed subsystem.};
+\draw[thick,rounded corners=8pt] (0,-0.3) rectangle (13.4,2.7);
+\draw[rounded corners=7pt,fill=blue!8] (0.3,0) rectangle (8.8,2.0);
+\draw[rounded corners=6pt,fill=blue!20] (0.6,0.3) rectangle (4.0,1.35);
+\node at (2.3,0.83) {$A$, with $p$};
+\node at (6.4,0.83) {$B$, with $\Psi(p)$};
+\node at (11.1,0.83) {$V$, with $\kappa\Psi(p)$};
+\node at (2.3,-0.65) {Steiner system};
+\node at (6.4,-0.65) {partial system};
+\node at (11.1,-0.65) {Steiner system};
+\end{tikzpicture}
+\caption{Top: in a partial triple system $A$ with one block, $a\mapsto a$, $b\mapsto x$ is a bijection between two point sets containing no block, yet no automorphism of a system $B$ having $A$ as a closed subsystem extends it: it would carry the block through $a$ and $b$ to a block through $a$ and $x$. The set $\{a,b\}$ is not closed. Bottom: for a Steiner triple system $A$, Corollary~\ref{cor:psts} gives a partial system $B$, and the theorem of Doyen and Kantor puts $B$ inside a Steiner triple system $V$ with the same automorphism group.}\label{fig:steiner}
+\end{figure}
+
+\begin{corollary}\label{cor:psts}
+Every finite partial Steiner $(r,t)$-system $A$ is a closed subsystem of a finite one $B$ which is a coherent EPPA-witness for the isomorphisms between closed subsystems of $A$.
+\end{corollary}
+
+\begin{proof}
+As in \cite[\S5.2]{EHN}, encode a system by the $t$-ary function with $F(\bar x)=b$ if the entries of $\bar x$ are $t$ distinct points of a block $b$, and $F(\bar x)=\emptyset$ otherwise. Substructures are then the closed subsystems, and isomorphisms are the isomorphisms of systems. Apply Theorem~\ref{thm:coherent} and call the nonempty values of $F_B$ blocks. Such a value is $F_B(\bar x)=e(b)$ for an embedding $e\colon A\to B$ and a block $b$ of $A$, with $\bar x$ in $e(b)$. So it has $r$ points, and for any $t$ distinct points $\bar y$ of $e(b)$ we get $F_B(\bar y)=e(F_A(e^{-1}\bar y))=e(b)$. Hence every $t$ points lie in at most one block, and $F_B$ is the function encoding this system.
+\end{proof}
+
+For triple systems this answers Question~8.15 of \cite{HK}; see the remarks on \cite{LeanG,LeanS} in Section~\ref{sec:intro}.
+
+\leavevmode\phantomsection\label{d:V}A \emph{Steiner triple system} is a partial Steiner triple system in which every two points lie in a block. Its subsystems are its closed subsystems.
+
+\begin{corollary}\label{cor:sts}
+The class of finite Steiner triple systems has coherent EPPA with respect to subsystems.
+\end{corollary}
+
+\begin{proof}
+Let $A$ be a finite Steiner triple system and take $B$ and $\Psi$ as in Corollary~\ref{cor:psts}. Cameron proved that a finite partial Steiner triple system embeds in a finite Steiner triple system to which all its automorphisms extend \cite{Cam}. \leavevmode\phantomsection\label{d:Vsys}Doyen and Kantor strengthened this \cite[Theorem~1.3]{DK}: there is a finite Steiner triple system $V$ having $B$ as an $\Aut(V)$-invariant subsystem, in their sense that the blocks of $B$ are those blocks of $V$ lying in $B$, such that $\Aut(V)\cong\Aut(B)$ and $\Aut(V)$ induces $\Aut(B)$ on $B$. So restriction is an isomorphism $\Aut(V)\to\Aut(B)$; \leavevmode\phantomsection\label{d:kappa}let $\kappa$ be its inverse. Every two points of $A$ lie in a block of $A$, which is a block of $B$ and of $V$. Hence $A$ is a subsystem of $V$. The maps $\kappa\Psi(p)$ extend the partial automorphisms $p$ of $A$ and are coherent.
+\end{proof}
+
+\section{Open problems}\label{sec:open}
+
+\begin{problem}[Faithfulness]\label{prob:faithful}
+In languages with non-unary functions, does every finite structure $A$ have an EPPA-witness $B$ which is irreducible-structure faithful, that is, such that every irreducible substructure of $B$ is moved into $A$ by an automorphism \cite[Definition~7.3]{HK}? This is part of Question~13.1 of \cite{HKN}.
+\end{problem}
+\noindent\emph{Why the proof stops.} Equation \eqref{eq:overlap} describes how two copies meet. Condition (b) puts each tuple with a function value inside one copy. Neither says anything about an irreducible substructure spread over three or more copies arranged in a cycle, and we have not derived from the cover theorem any property that excludes such cycles.
+
+\begin{problem}[Forbidden homomorphisms]\label{prob:forb}
+Does the strengthening of the Herwig--Lascar theorem in \cite[Theorem~1.5]{HKN} hold with non-unary functions?
+\end{problem}
+\noindent\emph{Why the proof stops.} A forbidden structure can map into $C[H,u]$ across several copies, and properties (i)--(iv) of Lemma~\ref{lem:cover} do not say which cycles of copies can occur. For relational structures, \cite[Theorem~4.19]{ABO2} gives groups which control all small configurations. We have not shown that a relational encoding of set-valued functions, followed by that theorem, keeps the function values and closed sets correct.
+
+\begin{problem}[Quasigroups]\label{prob:quasi}
+Does the class of finite quasigroups have EPPA?
+\end{problem}
+\noindent\emph{Why the proof stops.} Describing a quasigroup by multiplication and both divisions and applying Theorem~\ref{thm:coherent}, one obtains by (b) a finite partial Latin square with all the required symmetries. The added point of Corollary~\ref{cor:total} destroys the cancellation laws. One needs an embedding of finite partial quasigroups into finite quasigroups to which all automorphisms extend, the analogue of the theorem used in Corollary~\ref{cor:sts}; we do not know one.
+
+\begin{problem}[Larger blocks]\label{prob:blocks}
+For $k\ge4$, does the class of finite Steiner systems with blocks of size $k$ and $t=2$ have EPPA with respect to subsystems?
+\end{problem}
+\noindent\emph{Why the proof stops.} Corollary~\ref{cor:psts} gives a finite \emph{partial} system. The embedding results used in Corollary~\ref{cor:sts} are proved for triple systems, and we know of no replacement preserving automorphisms for larger blocks.
+
+\begin{problem}[Size]\label{prob:size}
+Find good upper and lower bounds, in terms of $n$, for the smallest EPPA-witness of the hardest structure on $n$ points with one partial binary function.
+\end{problem}
+\noindent\emph{Why the proof stops.} Our bound is $|H|\,|A|$, where $H$ comes from the iterated construction of \cite[Lemma~2.5]{ABO1} applied to the whole monoid $\Mon(A)$. We have not extracted a bound from it, and we do not expect such a bound to be close to optimal.
+
+\section*{Code and data availability}
+\par\begingroup\raggedright The proofs use no computation and no data. The source of this paper is at \url{https://github.com/yspennstate/eppa-functions-any-arity}. The method of Math Brain is described, with worked examples, at \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo,Atlas}.\par\endgroup
+
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Competing interests}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\section*{\Large Declaration of generative AI and AI-assisted technologies}
+OpenAI Codex agents found the argument for EPPA by gluing along an $F$-inverse cover, re-derived it in a blind audit, and separately proved the case of partial Steiner triple systems. Claude (Anthropic) checked the argument and the sources, added the coherence theorem and the consequences for total operations, for general Steiner $(r,t)$-systems and for Steiner triple systems, and wrote the text. The proofs have no formal certification.
+
+The work rests on the finite $F$-inverse cover theorem of K.~Auinger, J.~Bitterlich and M.~Otto \cite{ABO1}, itself based on work of M.~Otto on finite groupoids, and on their gluing construction \cite{ABO2}. Coherence uses a criterion of S.~Brenner, J.~Hubi\v{c}ka and M.~Kone\v{c}n\'y \cite{BHK}. The result on Steiner triple systems uses theorems of P.~J.~Cameron \cite{Cam} and of J.~Doyen and W.~M.~Kantor \cite{DK}.
+
+The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{ABO1} K. Auinger, J. Bitterlich and M. Otto. Finite approximation of free groups I: the $F$-inverse cover problem. \emph{Adv. Math.} 482 (2025), 110563. \arx{2208.03273} (version~6).
+\bibitem{ABO2} K. Auinger, J. Bitterlich and M. Otto. Finite approximation of free groups II: the theorems of Ash, Herwig--Lascar and Ribes--Zalesskii --- revisited and strengthened. \arx{2507.11685} (version~5).
+\bibitem{BHJN} S. Brenner, J. Hubi\v{c}ka, C. Jahel and J. Ne\v{s}et\v{r}il. Parity obstructions to precompact Ramsey expansions. \arx{2611.38698}.
+\bibitem{BHK} S. Brenner, J. Hubi\v{c}ka and M. Kone\v{c}n\'y. EPPA for reducts of the random graph. \arx{2610.39760}.
+\bibitem{Cam} P. J. Cameron. Embedding partial Steiner triple systems so that their automorphisms extend. \emph{J. Combin. Des.} 13 (2005), 466--470.
+\bibitem{DK} J. Doyen and W. M. Kantor. Automorphism groups of Steiner triple systems. \arx{1808.03615} (version~2).
+\bibitem{EHN} D. M. Evans, J. Hubi\v{c}ka and J. Ne\v{s}et\v{r}il. Ramsey properties and extending partial automorphisms for classes of finite structures. \arx{1705.02379} (version~3).
+\bibitem{HK} J. Hubi\v{c}ka and M. Kone\v{c}n\'y. Twenty years of Ne\v{s}et\v{r}il's classification programme of Ramsey classes. \arx{2501.17293} (version~5).
+\bibitem{HKN} J. Hubi\v{c}ka, M. Kone\v{c}n\'y and J. Ne\v{s}et\v{r}il. All those EPPA classes (strengthenings of the Herwig--Lascar theorem). \arx{1902.03855} (version~4).
+\bibitem{LeanG} J. Hubi\v{c}ka. \texttt{lean-gluing-eppa}, pull request 72, 2026. \url{https://github.com/janhubicka/lean-gluing-eppa/pull/72}.
+\bibitem{LeanS} \texttt{shulda/lean\_eppa\_psts}, repository of Lean proofs, 2026. \url{https://github.com/shulda/lean_eppa_psts}.
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}.
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{Atlas} Y. Shmalo, \emph{Math Brain research atlas}. \url{https://yspennstate.github.io/math-brain/}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{sec:notation}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.505\linewidth}cc@{}}
+\toprule
+Symbol or convention & Meaning & Section & Definition\\[3pt]
+\midrule
+\endhead
+$L$, $n$ & Language and arity of a symbol. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:L]{p.~\pageref*{d:L}}}\\[3pt]
+$\Pw(A)$ & Power set of $A$. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:Pw]{p.~\pageref*{d:Pw}}}\\[3pt]
+$A$, $B$, $R_A$, $F_A$ & Structures, their relations and set-valued functions. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:A]{p.~\pageref*{d:A}}}\\[3pt]
+$\bar x$, $\bar a$, $\bar b$, $\bar c$, $\bar y$ & Tuples; maps act on them entrywise. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:A]{p.~\pageref*{d:A}}}\\[3pt]
+$x$, $a$, $a_1$, $b$, $d$, $c$ (entry of $\bar c$) & Points of structures. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:A]{p.~\pageref*{d:A}}}\\[3pt]
+$R$, $F$, $c$ (symbol) & Relation symbol, function symbol, constant. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:L]{p.~\pageref*{d:L}}}\\[3pt]
+$C$, $C'$, $C''$, $C_1$, $D$, $D_1$ & Closed sets and substructures. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:closed]{p.~\pageref*{d:closed}}}\\[3pt]
+closed, substructure & Set closed under all functions, with the induced structure. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:closed]{p.~\pageref*{d:closed}}}\\[3pt]
+embedding $e,e',f$ & Injective map preserving and reflecting the structure. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:emb]{p.~\pageref*{d:emb}}}\\[3pt]
+$\Aut(A)$ & Automorphism group. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:Aut]{p.~\pageref*{d:Aut}}}\\[3pt]
+$p,q,f$; $\dom,\ran$; $qp$; $\subseteq$ & Partial automorphisms, domain, range, composition ($p$ first) and restriction order. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:pa]{p.~\pageref*{d:pa}}}\\[3pt]
+$\id_C$ & Identity map of $C$. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:id]{p.~\pageref*{d:id}}}\\[3pt]
+EPPA-witness & Finite extension in which all partial automorphisms extend. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:wit]{p.~\pageref*{d:wit}}}\\[3pt]
+$\Psi$, $\Psi'$ & Coherent choice of extensions. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:coh]{p.~\pageref*{d:coh}}}\\[3pt]
+$\Mon(A)$ & Inverse monoid of partial automorphisms of $A$. & \hyperref[sec:defs]{\S\ref*{sec:defs}} & \mbox{\hyperref[d:M]{p.~\pageref*{d:M}}}\\[3pt]
+$M$, $s\le t$, $e$ & Inverse monoid, natural order, idempotent. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:order]{p.~\pageref*{d:order}}}\\[3pt]
+$g$, $h$, $k$, $1$ & Elements of $H$ and its identity. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:u]{p.~\pageref*{d:u}}}\\[3pt]
+$\sigma$ & Least group congruence. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:sigma]{p.~\pageref*{d:sigma}}}\\[3pt]
+$S$, $\varphi$ & $F$-inverse cover and its projection to $M$. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:S]{p.~\pageref*{d:S}}}\\[3pt]
+$Y$, $H$, $u_h$ & Ground set, finite group and the chosen partial bijections. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:u]{p.~\pageref*{d:u}}}\\[3pt]
+$m_h$ & Greatest element of the $\sigma$-class $h$. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:m]{p.~\pageref*{d:m}}}\\[3pt]
+$\Gamma$, $\gamma$, $\delta$ & Finite group acting on $M$ and $H$, and its elements. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:gam]{p.~\pageref*{d:gam}}}\\[3pt]
+$\Sigma$, $[w]_X$ & Alphabet and value of a word $w$. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:Sigma]{p.~\pageref*{d:Sigma}}}\\[3pt]
+$Q_0$, $Q$, $N_0$ & Finite groups generated by $\Sigma$, and a kernel. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:Q]{p.~\pageref*{d:Q}}}\\[3pt]
+$\Q$, $E$, $G$, ${}^q\xi$ & Cayley graph of $Q$, its positive edges, the reflecting group and the action on it. & \hyperref[sec:covers]{\S\ref*{sec:covers}} & \mbox{\hyperref[d:G]{p.~\pageref*{d:G}}}\\[3pt]
+$C$, $(H,u)$ & Structure being glued and gluing datum. & \hyperref[sec:gluing]{\S\ref*{sec:gluing}} & \mbox{\hyperref[d:datum]{p.~\pageref*{d:datum}}}\\[3pt]
+$\sim$ & Identification of points of different copies. & \hyperref[sec:gluing]{\S\ref*{sec:gluing}} & \mbox{\hyperref[d:sim]{p.~\pageref*{d:sim}}}\\[3pt]
+$C[H,u]$, $[g,a]$ & Glued structure and its points. & \hyperref[sec:gluing]{\S\ref*{sec:gluing}} & \mbox{\hyperref[d:B]{p.~\pageref*{d:B}}}\\[3pt]
+$\iota_g$ & The copy of $C$ indexed by $g$. & \hyperref[sec:gluing]{\S\ref*{sec:gluing}} & \mbox{\hyperref[d:iota]{p.~\pageref*{d:iota}}}\\[3pt]
+$\lambda_h$ & Translation by $h$. & \hyperref[sec:gluing]{\S\ref*{sec:gluing}} & \mbox{\hyperref[d:lambda]{p.~\pageref*{d:lambda}}}\\[3pt]
+$D$, $\tau$, $\rho_D$ & Substructure of $A$, its automorphism, and a homomorphism extending it. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:rhoD]{p.~\pageref*{d:rhoD}}}\\[3pt]
+$f_C$, $\hat f_C$ & Chosen isomorphisms and their extensions. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:fC]{p.~\pageref*{d:fC}}}\\[3pt]
+$A_D$, $j_D$, $\lambda^D$ & Structure symmetric under $\Aut(D)$, its base copy and the action. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:AD]{p.~\pageref*{d:AD}}}\\[3pt]
+$\theta_\gamma$ & Homomorphic extension of $\gamma\in\Aut(C)$. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:theta]{p.~\pageref*{d:theta}}}\\[3pt]
+$C$ (in the proof of Theorem~\ref{thm:coherent}) & Disjoint union of all $A_D$. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:C]{p.~\pageref*{d:C}}}\\[3pt]
+$\beta_D$, $\alpha_D(\tau)$ & Automorphism moving the base copy to the part $D$, and action on that part. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:rho]{p.~\pageref*{d:rho}}}\\[3pt]
+$L'$, $c'$, $A'$, $B'$ & Reduction removing constants. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:prime]{p.~\pageref*{d:prime}}}\\[3pt]
+$\infty$, $B^\infty$ & Added point and the resulting total structure. & \hyperref[sec:cons]{\S\ref*{sec:cons}} & \mbox{\hyperref[d:pt]{p.~\pageref*{d:pt}}}\\[3pt]
+$r$, $t$, $b$ & Block size, the number $t$, and a block. & \hyperref[sec:cons]{\S\ref*{sec:cons}} & \mbox{\hyperref[d:steiner]{p.~\pageref*{d:steiner}}}\\[3pt]
+$V$ & Steiner triple system containing $B$. & \hyperref[sec:cons]{\S\ref*{sec:cons}} & \mbox{\hyperref[d:Vsys]{p.~\pageref*{d:Vsys}}}\\[3pt]
+$\kappa$ & Inverse of restriction, $\Aut(B)\to\Aut(V)$. & \hyperref[sec:cons]{\S\ref*{sec:cons}} & \mbox{\hyperref[d:kappa]{p.~\pageref*{d:kappa}}}\\[3pt]
+$k$ (in Problem~\ref{prob:blocks}) & Block size. & \hyperref[sec:open]{\S\ref*{sec:open}} & \hyperref[prob:blocks]{p.~\pageref*{prob:blocks}}\\[3pt]
+$n$ (in Problem~\ref{prob:size}) & Number of points of $A$. & \hyperref[sec:open]{\S\ref*{sec:open}} & \hyperref[prob:size]{p.~\pageref*{prob:size}}\\[3pt]
+\bottomrule
+$\mathcal C$ & The class of all finite $L$-structures. & \hyperref[sec:intro]{\S\ref*{sec:intro}} & \mbox{\hyperref[d:calC]{p.~\pageref*{d:calC}}}\\[3pt]
+$c_A$, $c_B$ & The value of a constant symbol $c$ in $A$ and in $B$. & \hyperref[sec:coherence]{\S\ref*{sec:coherence}} & \mbox{\hyperref[d:cA]{p.~\pageref*{d:cA}}}\\[3pt]
+$R_{C[H,u]}$, $F_{C[H,u]}$ & Relations and functions of the glued structure. & \hyperref[sec:gluing]{\S\ref*{sec:gluing}} & \mbox{\hyperref[d:RC]{p.~\pageref*{d:RC}}}\\[3pt]
+\end{longtable}
+\end{document}
